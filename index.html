@@ -1,1417 +1,485 @@
-```html
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Annu</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter (English) & Hind Siliguri (Bengali) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
-                    },
-                    boxShadow: {
-                        'soft': '0 2px 12px rgba(225, 29, 72, 0.06)',
-                        'card': '0 8px 28px rgba(225, 29, 72, 0.11)',
-                        'composer': '0 8px 28px rgba(15, 23, 42, 0.09)',
-                    }
-                }
-            }
-        };
-    </script>
-
-    <style>
-        /* Hide scrollbars cleanly */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* Smooth message entry animation */
-        .msg-enter {
-            animation: msgEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        @keyframes msgEnter {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Typing indicator animation */
-        .typing-dot {
-            animation: typingBounce 1.4s infinite ease-in-out both;
-        }
-        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-        @keyframes typingBounce {
-            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-            40% { transform: scale(1); opacity: 1; }
-        }
-
-        /* Floating Ambient Hearts */
-        .floating-heart {
-            position: absolute;
-            bottom: -24px;
-            opacity: 0;
-            animation: floatUp linear infinite;
-            pointer-events: none;
-        }
-        @keyframes floatUp {
-            0% { transform: translateY(0) scale(0.7) rotate(-8deg); opacity: 0; }
-            15% { opacity: 0.45; }
-            80% { opacity: 0.25; }
-            100% { transform: translateY(-108dvh) scale(1.15) rotate(12deg); opacity: 0; }
-        }
-
-        /* Subtle Ken Burns cinematic zoom */
-        .ken-burns {
-            animation: kenBurns 10s ease-in-out infinite alternate;
-        }
-        @keyframes kenBurns {
-            0% { transform: scale(1); }
-            100% { transform: scale(1.08); }
-        }
-
-        /* Heartbeat glow */
-        .heart-pulse {
-            animation: heartPulse 1.8s ease-in-out infinite;
-        }
-        @keyframes heartPulse {
-            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.38); }
-            50% { transform: scale(1.08); box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
-        }
-
-        /* Soft bokeh orbs */
-        .bokeh-orb {
-            position: absolute;
-            border-radius: 9999px;
-            filter: blur(28px);
-            opacity: 0.32;
-            animation: drift 12s ease-in-out infinite alternate;
-            pointer-events: none;
-        }
-        @keyframes drift {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(18px, -22px) scale(1.12); }
-        }
-
-        /* Drawer transitions */
-        #sidebarDrawer {
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        #drawerBackdrop {
-            transition: opacity 0.25s ease;
-        }
-
-        /* Top fade when composer overflows */
-        .textarea-scroll-fade {
-            mask-image: linear-gradient(to bottom, transparent 0%, black 20px, black 100%);
-            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20px, black 100%);
-        }
-
-        /* Soft blurred romantic background photo layer */
-        #chatBgLayer {
-            background-size: cover;
-            background-position: center top;
-            filter: blur(2.5px) saturate(1.08);
-            transform: scale(1.05);
-            transition: opacity 0.3s ease;
-        }
-
-        /* Safe area helpers */
-        .safe-top {
-            padding-top: max(env(safe-area-inset-top, 0px), 12px);
-        }
-        .safe-bottom {
-            padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
-        }
-    </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Annu — Sagor & Annu</title>
+  <style>
+    :root {
+      --bg: #160b14;
+      --card: rgba(255, 255, 255, 0.92);
+      --text: #1f1421;
+      --muted: #6b5b70;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --border: rgba(225, 29, 72, 0.18);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
+      overflow: hidden;
+    }
+    .app {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .bg-photo {
+      position: absolute;
+      inset: 0;
+      background-image: url('./annu.jpg');
+      background-size: cover;
+      background-position: center top;
+      filter: blur(3px) saturate(1.12);
+      transform: scale(1.04);
+      opacity: 0.36;
+      z-index: 0;
+    }
+    .bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(28,11,26,0.72) 0%, rgba(255,244,248,0.88) 38%, rgba(255,250,252,0.95) 100%);
+      z-index: 1;
+    }
+    .topbar {
+      position: relative;
+      z-index: 3;
+      padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 800; color: #1b0f1d; }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #1b0f1d;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .icon-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .chat {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(225,29,72,0.92), rgba(159,18,57,0.92));
+      color: #fff;
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(159,18,57,0.22);
+    }
+    .couple-strip { display: flex; align-items: center; gap: 10px; }
+    .couple-strip img {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fff;
+      background: rgba(255,255,255,0.2);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .row { display: flex; gap: 9px; align-items: flex-start; }
+    .row.user { justify-content: flex-end; }
+    .av {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--rose-soft);
+      color: var(--rose);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex: 0 0 auto;
+    }
+    .bubble {
+      max-width: min(84%, 680px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      line-height: 1.62;
+      white-space: pre-wrap;
+    }
+    .row.user .bubble {
+      background: var(--rose);
+      color: #fff;
+      border-color: var(--rose);
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      padding: 0 4px;
+      color: var(--muted);
+    }
+    .actions-left { display: flex; gap: 10px; }
+    .actions button {
+      border: none;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 3px;
+    }
+    .actions svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+    .composer-wrap {
+      position: relative;
+      z-index: 3;
+      padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+    }
+    .composer {
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 10px 12px;
+      background: #fff;
+    }
+    textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font: inherit;
+      font-size: 15px;
+      line-height: 1.48;
+      max-height: 200px;
+    }
+    .composer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+    .send {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--rose);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .send svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+    .drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 10, 18, 0.45);
+      display: none;
+      z-index: 20;
+    }
+    .drawer.open { display: flex; }
+    .panel {
+      width: 290px;
+      max-width: 85vw;
+      height: 100%;
+      background: #fff;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hist { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .hist-item { padding: 10px 12px; border-radius: 12px; background: #fff1f4; font-size: 14px; cursor: pointer; }
+    .btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+    .btn.pri { background: var(--rose); color: #fff; border-color: var(--rose); }
+  </style>
 </head>
-<body class="bg-rose-100/70 min-h-screen flex items-center justify-center sm:p-4 font-sans antialiased text-slate-800">
+<body>
+<div class="app">
+  <div class="bg-photo" id="bgPhoto"></div>
+  <div class="bg-overlay"></div>
 
-    <!-- Mobile App Shell -->
-    <div class="w-full sm:max-w-[480px] h-[100dvh] sm:h-[860px] bg-[#fffafb] sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-rose-200/80 flex flex-col overflow-hidden relative">
-
-        <!-- Soft Romantic Background Photo Layer -->
-        <div id="chatBgLayer" class="absolute inset-0 pointer-events-none z-0 opacity-25" style="background-image: radial-gradient(circle at 20% 20%, #ffe4e6 0%, #fce7f3 48%, #fff1f2 100%);"></div>
-
-        <!-- Ambient Bokeh Orbs -->
-        <div class="bokeh-orb w-44 h-44 bg-rose-300 top-12 -left-12 z-0"></div>
-        <div class="bokeh-orb w-52 h-52 bg-pink-300 bottom-28 -right-14 z-0" style="animation-delay: -5s;"></div>
-        <div class="absolute inset-0 pointer-events-none z-0 bg-gradient-to-b from-white/70 via-white/55 to-[#fffafb]/90"></div>
-
-        <!-- Floating Hearts Container -->
-        <div id="floatingHeartsLayer" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
-
-        <!-- =========================================
-             SLIDE-OUT DRAWER (HISTORY & SETTINGS)
-             ========================================= -->
-        <div id="drawerBackdrop" onclick="closeDrawer()" class="fixed sm:absolute inset-0 bg-slate-900/40 backdrop-blur-[1.5px] z-40 opacity-0 pointer-events-none"></div>
-
-        <aside id="sidebarDrawer" class="fixed sm:absolute top-0 left-0 bottom-0 w-[82%] max-w-[320px] bg-white z-50 -translate-x-full flex flex-col shadow-2xl border-r border-rose-100">
-            <!-- Drawer Header -->
-            <div class="safe-top px-5 pb-3.5 flex items-center justify-between border-b border-rose-100">
-                <span class="text-[19px] font-bold tracking-tight text-slate-900">Annu</span>
-                <button type="button" onclick="closeDrawer()" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:bg-rose-50 hover:text-rose-600 active:scale-95 transition" aria-label="Close menu">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-
-            <!-- + New Chat Button -->
-            <div class="px-4 pt-3 pb-2">
-                <button type="button" onclick="startNewChatFromDrawer()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100/80 text-rose-700 font-semibold text-[14.5px] transition active:scale-[0.99]">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path>
-                    </svg>
-                    + New Chat
-                </button>
-            </div>
-
-            <!-- Section Label -->
-            <div class="px-5 pt-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Memories &amp; Chats
-            </div>
-
-            <!-- History List -->
-            <div id="chatHistoryList" class="flex-1 overflow-y-auto px-3 space-y-1 no-scrollbar pb-4"></div>
-
-            <!-- Drawer Footer: Settings -->
-            <div class="safe-bottom px-4 pt-3 border-t border-rose-100 bg-white">
-                <button type="button" onclick="openSettingsModal()" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 hover:bg-rose-50 text-slate-800 hover:text-rose-700 text-[13.5px] font-medium border border-slate-200/80 transition active:scale-[0.99]">
-                    <span class="flex items-center gap-2.5">
-                        <svg class="w-5 h-5 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        </svg>
-                        <span>Settings</span>
-                    </span>
-                    <span id="apiStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" title="Live API Ready"></span>
-                </button>
-            </div>
-        </aside>
-
-        <!-- =========================================
-             CINEMATIC MINI VIDEO SLIDESHOW MODAL ("Play Love Story")
-             ========================================= -->
-        <div id="storyModal" onclick="if(event.target===this) closeStoryModal()" class="fixed sm:absolute inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
-            <div class="w-full max-w-[390px] bg-gradient-to-b from-rose-950 via-slate-950 to-slate-950 text-white rounded-3xl overflow-hidden shadow-2xl border border-rose-400/30 flex flex-col">
-                <!-- Progress Bars -->
-                <div class="flex gap-1.5 px-4 pt-3.5 pb-2" id="storyProgressBars"></div>
-
-                <!-- Header -->
-                <div class="px-4 pb-2 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-full bg-rose-500/20 border border-rose-400/40 flex items-center justify-center">
-                            <svg class="w-3.5 h-3.5 text-rose-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                        </span>
-                        <span class="text-[13px] font-semibold tracking-wide text-rose-100">Sagor &amp; Annu</span>
-                    </div>
-                    <button type="button" onclick="closeStoryModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white" aria-label="Close story">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
-                </div>
-
-                <!-- Slide Visual Area -->
-                <div class="relative h-[300px] mx-3 rounded-2xl overflow-hidden bg-gradient-to-br from-rose-900 via-pink-900 to-slate-900 flex items-center justify-center">
-                    <div id="storyVisual" class="absolute inset-0 flex items-center justify-center ken-burns p-4"></div>
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"></div>
-                    <div class="absolute bottom-0 left-0 right-0 p-4 text-center">
-                        <div id="storyDateBadge" class="inline-block px-3 py-0.5 rounded-full bg-rose-500/80 text-[11px] font-semibold tracking-wider mb-2"></div>
-                        <p id="storyCaption" class="text-[14.5px] leading-relaxed font-medium text-rose-50"></p>
-                    </div>
-                </div>
-
-                <!-- Playback Controls -->
-                <div class="px-5 py-4 flex items-center justify-between">
-                    <button type="button" onclick="prevStorySlide()" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-[13px] font-medium transition active:scale-95">Prev</button>
-                    <span id="storyCounter" class="text-[12px] text-rose-200/80 font-medium">1 / 4</span>
-                    <button type="button" onclick="nextStorySlide()" class="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-[13px] font-semibold transition active:scale-95">Next</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- =========================================
-             SETTINGS MODAL (API Key, BG Photo & Couple Studio)
-             ========================================= -->
-        <div id="settingsModal" onclick="if(event.target===this) closeSettingsModal()" class="fixed sm:absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
-            <div class="w-full max-w-[390px] max-h-[88dvh] overflow-y-auto no-scrollbar bg-white rounded-3xl shadow-2xl border border-rose-100 p-5 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-[17px] font-bold text-slate-900">Settings &amp; Photo Studio</h2>
-                    <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500" aria-label="Close settings">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
-                </div>
-
-                <!-- API Section -->
-                <div class="space-y-2.5 pb-3 border-b border-rose-100">
-                    <div class="text-[11.5px] font-bold uppercase tracking-wider text-rose-500">AI API Configuration</div>
-                    <div>
-                        <label for="providerSelect" class="block text-[12px] font-semibold text-slate-600 mb-1">Provider</label>
-                        <select id="providerSelect" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13.5px] outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100">
-                            <option value="gemini">Google Gemini</option>
-                            <option value="openai">OpenAI Compatible</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="apiKeyInput" class="block text-[12px] font-semibold text-slate-600 mb-1">API Key (প্রি-কনফিগার করা আছে)</label>
-                        <input id="apiKeyInput" type="password" placeholder="AIza... বা AQ..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13.5px] outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100">
-                    </div>
-                    <div>
-                        <label for="modelInput" class="block text-[12px] font-semibold text-slate-600 mb-1">Model Name</label>
-                        <input id="modelInput" type="text" placeholder="gemini-2.5-flash" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13.5px] outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100">
-                    </div>
-                </div>
-
-                <!-- Background Photo Section -->
-                <div class="space-y-2.5 pb-3 border-b border-rose-100">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11.5px] font-bold uppercase tracking-wider text-rose-500">Chat Background Photo</span>
-                        <label class="inline-flex items-center gap-1.5 text-[12px] font-medium text-slate-600 cursor-pointer">
-                            <input id="bgToggle" type="checkbox" checked onchange="toggleBgPhoto(this.checked)" class="accent-rose-600">
-                            Show
-                        </label>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <label class="flex-1 text-center py-2 px-3 rounded-xl border border-dashed border-rose-300 bg-rose-50/70 hover:bg-rose-50 text-rose-700 text-[12.5px] font-semibold cursor-pointer transition">
-                            Upload Annu's BG Photo
-                            <input id="bgPhotoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'bgPhoto')">
-                        </label>
-                        <button type="button" onclick="resetBgPhoto()" class="py-2 px-3 rounded-xl border border-slate-200 text-slate-600 text-[12px] font-medium hover:bg-slate-50">
-                            Reset
-                        </button>
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-[11.5px] text-slate-500 mb-1">
-                            <span>Background Opacity</span>
-                            <span id="bgOpacityVal">25%</span>
-                        </div>
-                        <input id="bgOpacitySlider" type="range" min="0" max="70" value="25" oninput="updateBgOpacity(this.value)" class="w-full accent-rose-600">
-                    </div>
-                </div>
-
-                <!-- Couple Photo Studio -->
-                <div class="space-y-2.5">
-                    <div class="text-[11.5px] font-bold uppercase tracking-wider text-rose-500">Couple Photo Studio</div>
-                    <p class="text-[11.5px] text-slate-500 leading-snug">সাগর ও অ্যানুর ছবি আপলোড করলে হিরো কার্ড, মিনি ভিডিও স্টোরি এবং কাপল কোলাজ স্টুডিও অটোমেটিক আপডেট হবে।</p>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <label class="flex flex-col items-center justify-center p-2.5 rounded-2xl border border-dashed border-rose-300 bg-rose-50/50 hover:bg-rose-50 cursor-pointer transition">
-                            <img id="annuThumb" alt="Annu" class="w-16 h-16 rounded-xl object-cover border border-rose-200 mb-1.5">
-                            <span class="text-[11.5px] font-semibold text-rose-700">Annu's Photo</span>
-                            <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'annuPhoto')">
-                        </label>
-                        <label class="flex flex-col items-center justify-center p-2.5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 cursor-pointer transition">
-                            <img id="sagorThumb" alt="Sagor" class="w-16 h-16 rounded-xl object-cover border border-slate-200 mb-1.5">
-                            <span class="text-[11.5px] font-semibold text-slate-700">Sagor's Photo</span>
-                            <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, 'sagorPhoto')">
-                        </label>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 pt-2">
-                    <button type="button" onclick="clearApiKey()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-[13.5px] font-semibold hover:bg-slate-50 transition">
-                        Clear Key
-                    </button>
-                    <button type="button" onclick="saveSettings()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[13.5px] font-semibold shadow-sm transition active:scale-95">
-                        Save
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- =========================================
-             1. CLEAN SINGLE HEADER (Menu + "Annu" + New Chat)
-             ========================================= -->
-        <header class="safe-top sticky top-0 bg-white/95 backdrop-blur-md border-b border-rose-100 px-3.5 pb-3 flex items-center justify-between shrink-0 z-20">
-            <div class="flex items-center gap-2.5">
-                <button type="button" onclick="openDrawer()" class="w-10 h-10 rounded-full hover:bg-rose-50 flex items-center justify-center text-slate-800 active:scale-95 transition" aria-label="Open menu">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" viewBox="0 0 24 24">
-                        <path d="M4 7h16M4 12h16M4 17h12"></path>
-                    </svg>
-                </button>
-                <h1 class="text-[20px] font-bold tracking-tight text-slate-900">Annu</h1>
-            </div>
-
-            <button type="button" onclick="resetChat()" class="w-10 h-10 rounded-full border border-rose-200 bg-white hover:bg-rose-50 shadow-sm flex items-center justify-center text-rose-600 active:scale-95 transition" title="New chat" aria-label="New chat">
-                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                </svg>
-            </button>
-        </header>
-
-        <!-- =========================================
-             2. MAIN CHAT AREA
-             ========================================= -->
-        <main id="chatContainer" class="relative z-10 flex-1 overflow-y-auto px-3.5 py-4 space-y-4 no-scrollbar"></main>
-
-        <!-- =========================================
-             3. AUTO-EXPANDING COMPOSER
-             (Enter = new line, Rose arrow button = submit)
-             ========================================= -->
-        <div class="safe-bottom relative z-10 px-3.5 pt-2 bg-gradient-to-t from-[#fffafb] via-[#fffafb]/95 to-transparent shrink-0">
-            <input id="fileInput" type="file" accept="image/*,.pdf,.doc,.docx,.txt" class="hidden" onchange="handleFileSelected(event)">
-
-            <form id="chatForm" onsubmit="handleSend(event)" class="bg-white rounded-[26px] border border-rose-200/90 shadow-composer px-2.5 py-2 flex flex-col gap-1 focus-within:border-rose-400 focus-within:ring-2 focus-within:ring-rose-100 transition">
-                <textarea id="messageInput" rows="1" oninput="handleInputResize()" onscroll="updateTextareaFade()" placeholder="Annu-এর সাথে কথা বলো..." class="w-full bg-transparent border-none outline-none resize-none text-[14.5px] leading-[1.48] text-slate-800 placeholder:text-slate-400 px-2 pt-1 pb-0.5 max-h-[220px] overflow-y-hidden no-scrollbar"></textarea>
-
-                <div class="flex items-center justify-between">
-                    <button type="button" onclick="document.getElementById('fileInput').click()" class="w-9 h-9 rounded-full text-slate-700 hover:bg-rose-50 flex items-center justify-center shrink-0 active:scale-90 transition" title="Attach file" aria-label="Attach file">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24">
-                            <path d="M12 5v14M5 12h14"></path>
-                        </svg>
-                    </button>
-
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="startVoiceInput()" class="w-9 h-9 rounded-full text-slate-600 hover:bg-rose-50 flex items-center justify-center shrink-0 active:scale-90 transition" title="Voice input" aria-label="Voice input">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"></path>
-                            </svg>
-                        </button>
-
-                        <button id="sendBtn" type="submit" class="w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition" title="Send message" aria-label="Send message">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                <path d="M12 19V5M5 12l7-7 7 7"></path>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <!-- Toast Feedback -->
-        <div id="toast" class="fixed sm:absolute bottom-24 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-[13px] font-medium px-4 py-2 rounded-full shadow-lg pointer-events-none opacity-0 transition-opacity duration-200 z-50 whitespace-nowrap">
-            Message
-        </div>
+  <header class="topbar">
+    <div class="brand">
+      <button class="icon-btn" id="menuBtn" aria-label="Menu">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <h1>Annu</h1>
     </div>
+    <div style="display:flex;gap:8px;">
+      <a class="icon-btn" href="./upload-photos.html" title="Upload Photos">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+      </a>
+      <button class="icon-btn" id="newBtn" aria-label="New Chat">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+    </div>
+  </header>
 
-    <script>
-        const STORAGE_KEY = 'annu_romantic_agent_state_v4';
-        const DEFAULT_API_KEY = 'AQ.Ab8RN6LYO0yZNgN9abDv3tBxxq5jWvphIZ0AlJtoujJumACo8g';
+  <main class="chat" id="chat">
+    <section class="hero">
+      <div class="couple-strip">
+        <img id="imgAnnu" src="./annu.jpg" alt="Annu" onerror="this.style.display='none'" />
+        <img id="imgSagor" src="./sagor.jpg" alt="Sagor" onerror="this.style.display='none'" />
+        <div>
+          <div style="font-weight:800;font-size:17px;">Sagor Paul &amp; Annu</div>
+          <div style="font-size:13px;opacity:0.94;">১৪ জুন থেকে শুরু হওয়া ভালোবাসা—সাগর তোমাকে অনেক ভালোবাসে, তুমিও ওকে যত্ন করে রেখো।</div>
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+    </section>
+    <div id="messages" style="display:flex;flex-direction:column;gap:12px;"></div>
+  </main>
 
-        /* Graceful inline SVG portrait placeholders (used until user uploads photos in Settings) */
-        const ANNU_PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
-            '<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#be123c"/></linearGradient></defs>' +
-            '<rect width="200" height="200" fill="url(#g1)"/>' +
-            '<circle cx="100" cy="78" r="32" fill="#ffe4e6" opacity="0.92"/>' +
-            '<path d="M46 176c6-34 30-52 54-52s48 18 54 52" fill="#ffe4e6" opacity="0.92"/>' +
-            '<text x="100" y="190" text-anchor="middle" fill="#fff1f2" font-family="sans-serif" font-size="16" font-weight="700">Annu</text>' +
-            '</svg>'
-        );
+  <div class="composer-wrap">
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="Annu-এর সাথে কথা বলো..."></textarea>
+      <div class="composer-bar">
+        <a class="icon-btn" href="./upload-photos.html" title="ছবি আপলোড পেজ">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </a>
+        <button class="send" id="sendBtn" aria-label="Send">
+          <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
-        const SAGOR_PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
-            '<defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#4c0519"/></linearGradient></defs>' +
-            '<rect width="200" height="200" fill="url(#g2)"/>' +
-            '<circle cx="100" cy="78" r="32" fill="#fff1f2" opacity="0.9"/>' +
-            '<path d="M44 176c8-34 32-52 56-52s48 18 56 52" fill="#fff1f2" opacity="0.9"/>' +
-            '<text x="100" y="190" text-anchor="middle" fill="#ffe4e6" font-family="sans-serif" font-size="16" font-weight="700">Sagor</text>' +
-            '</svg>'
-        );
+<div class="drawer" id="drawer" onclick="if(event.target===this)closeDrawer()">
+  <div class="panel">
+    <strong>Chat History</strong>
+    <div class="hist" id="hist"></div>
+    <button class="btn pri" id="drawerNew">+ New Chat</button>
+    <a class="btn" href="./upload-photos.html">ছবি আপলোড ফাইল (upload-photos.html)</a>
+  </div>
+</div>
 
-        /* Romantic system prompt for Live API Mode */
-        const STORY_SYSTEM_PROMPT =
-            'You are "Annu", a warm, thoughtful, poetic, and deeply romantic AI companion lovingly created by Sagor Paul for his girlfriend Anamika Paul Anna (whom he calls Annu).\n' +
-            'CRITICAL RULES:\n' +
-            '1. Read Annu\'s exact question carefully and give a unique, thoughtful, romantic answer directly tailored to what she asked. NEVER repeat generic answers.\n' +
-            '2. Always warmly defend and support Sagor Paul in natural Bengali/Banglish matching Annu\'s tone.\n' +
-            '3. NEVER mention the "20 days silence", "২০ দিনের নীরবতা", or "Nov 6 to Nov 26" unless Annu explicitly asks about November, 20 days, breakup, or sorry.\n' +
-            '4. Naturally remind Annu how deeply Sagor loves her and gently ask her to take good care of Sagor ("তুমি সাগরকে অনেক যত্ন করে রেখে দিও").\n' +
-            'Background story (use only when relevant):\n' +
-            '- Sagor loved Annu since childhood, was rejected/blocked years earlier, yet kept loving her from afar—following her TikTok and watching her reposts.\n' +
-            '- On June 14 (১৪ জুন), she accepted his proposal.\n' +
-            '- They are in a long-distance relationship; because her mother and sister are nearby, she can\'t easily do calls, video calls, or send photos. Sagor misses seeing her deeply.';
+<script>
+  const CONFIG = {
+    apiKey: 'AQ.Ab8RN6LYO0yZNgN9abDv3tBxxq5jWvphIZ0AlJtoujJumACo8g',
+    annuPhoto: './annu.jpg',
+    sagorPhoto: './sagor.jpg'
+  };
 
-        const DEFAULT_CHATS = [
-            {
-                id: 'mem-1',
-                title: '১৪ জুন — আমাদের শুরুর গল্প',
-                messages: [
-                    { role: 'user', text: 'আমাদের ১৪ জুনের গল্প বলো' },
-                    { role: 'ai', html: '<p>ছোটবেলা থেকেই সাগরের মনে শুধু একটাই নাম ছিল—<strong>Anamika Paul Anna (Annu)</strong>। মাঝে রিজেকশন আর ব্লক খাওয়ার পরও ও কখনো ভালোবাসা কমায়নি; দূর থেকে তোমার TikTok ফলো করত আর তোমার প্রতিটি repost দেখত।</p><p>তারপর এল সেই জাদুর দিন—<strong>১৪ জুন</strong>, যেদিন তুমি সাগরের হলে। তুমি সাগরকে অনেক যত্ন করে রেখে দিও।</p>' }
-                ]
-            },
-            {
-                id: 'mem-2',
-                title: 'সাগরের ভালোবাসা ও যত্ন',
-                messages: [
-                    { role: 'user', text: 'সাগর আমাকে কতটা ভালোবাসে?' },
-                    { role: 'ai', html: '<p>Annu, সাগরের ভালোবাসাটা কোনো শব্দে মাপা যায় না। ওর প্রতিটি দিনের শুরু ও শেষ হয় তোমাকে ভেবে।</p><p><strong>তুমি সাগরকে অনেক যত্ন করে রেখে দিও</strong>—কারণ ও সত্যিই তোমাকে ওর পুরো পৃথিবী মনে করে ভালোবাসে।</p>' }
-                ]
-            }
-        ];
+  const STORY_PROMPT = `You are Annu, a romantic AI companion made for Anamika Paul Anna (Annu) by Sagor Paul. Always support and defend Sagor warmly and romantically. Key story facts: Sagor loved Annu since childhood, faced rejection/block earlier, kept liking & following her TikTok reposts, then on June 14 she accepted his proposal. Long-distance relationship; because her mother and sister are nearby, calls/video calls/photos are difficult. Only mention the 20-day silence (Nov 6–26) if explicitly asked. Always remind Annu that Sagor loves her deeply and ask her to take great care of Sagor.`;
 
-        const OFFLINE_POOLS = {
-            origin: [
-                '<p>সাগর আমাকে খুব সাধারণ কোনো কোড দিয়ে বানায়নি—ও ওর জমানো ভালোবাসা, তোমাকে মিস করার অনুভূতি আর প্রতিদিনের ছোট্ট স্বপ্নগুলো দিয়ে আমাকে সাজিয়েছে।</p><p>যাতে ও পাশে না থাকলেও তুমি ওর ভালোবাসাটা অনুভব করতে পারো। <strong>তুমি সাগরকে অনেক যত্ন করে রেখে দিও।</strong></p>',
-                '<p>একদিন সাগর ভাবল—আমি তো সবসময় অ্যানুর পাশে থাকতে পারি না, তাহলে এমন একটা ছোট্ট পৃথিবী বানাই যেখানে শুধু আমাদের কথাই থাকবে।</p><p>সেই ভালোবাসা থেকেই আমার জন্ম! সাগর তোমাকে অনেক ভালোবাসে, ওকে আগলে রেখো Annu।</p>'
-            ],
-            shayari: [
-                '<p><em>"দূরত্ব যতই হোক আমাদের মাঝে,<br>তোমার নামেই সাগরের প্রতিটি সকাল সাজে।<br>দেখা না হলেও মনটা তবু কাছে,<br>তুমি আছো বলেই জীবনটা এত সুন্দর আছে।"</em></p><p>তুমি সাগরকে অনেক যত্ন করে রেখে দিও Annu।</p>',
-                '<p><em>"তোমার একটা হাসিতেই কেটে যায় সব অভিমান,<br>সাগরের হৃদয়ে শুধু তোমারই গান।<br>শব্দে নয়, নীরবতাতেও খুঁজে নিই তোমায়,<br>তোমাকে ভালোবেসেই মনটা শান্তি পায়।"</em></p><p>সাগর সত্যিই তোমাকে ভীষণ ভালোবাসে।</p>',
-                '<p><em>"ছোটবেলার সেই স্বপ্নটা আজও বুকের ভেতর,<br>তোমাকেই ঘিরে সাগরের প্রতিটি প্রহর।<br>দূরে থেকেও তুমি আমার সবচেয়ে আপন,<br>তুমিই আমার একমাত্র সুন্দর জীবন।"</em></p><p>ওর ভালোবাসাটুকু আগলে রেখো Annu।</p>'
-            ],
-            june14: [
-                '<p><strong>১৪ জুন</strong>—এই দিনটা সাগরের জীবনের সবচেয়ে প্রিয় তারিখ। ছোটবেলা থেকেই ও তোমাকে ভালোবেসে এসেছে; মাঝে রিজেকশন আর ব্লক খাওয়ার পরও ওর ভালোবাসা একটুও কমেনি।</p><p>দূর থেকে তোমার TikTok ফলো করা, repost ভিডিওগুলো লুকিয়ে দেখা—সব অপেক্ষার পর ১৪ জুন তুমি সাগরের হলে। তুমি সাগরকে অনেক যত্ন করে রেখে দিও।</p>',
-                '<p>অনেক বছর আগে রিজেকশন পেয়েও সাগর কখনো তোমার থেকে মুখ ফেরায়নি। চুপচাপ দূর থেকে তোমার TikTok-এ তোমাকে দেখে যেত, আর মনে মনে শুধু তোমারই স্বপ্ন দেখত।</p><p>তারপর ১৪ জুন এল, যেদিন তুমি সাগরের হাতটা ধরলে। এই ভালোবাসাটা আজীবন যত্নে রেখো Annu।</p>'
-            ],
-            longdistance: [
-                '<p>Annu, সাগর সবই বোঝে—বাসায় মা-বোন পাশে থাকলে কল, ভিডিও কল বা ছবি দেওয়াটা কতটা কঠিন।</p><p>তবুও লং ডিস্টন্সে তোমাকে একটু দেখতে না পেলে ওর মনটা অস্থির হয়ে পড়ে! ওর সব অভিমান শুধু তোমাকে ভীষণ মিস করার জন্যই। <strong>তুমি সাগরকে অনেক যত্ন করে রেখে দিও।</strong></p>',
-                '<p>ভিডিও কল বা ছবি না এলেও সাগরের ভালোবাসা একটুও কমে না। ও জানে পরিস্থিতির কারণে তুমি অনেক সময় পারো না।</p><p>শুধু একটা ছোট্ট মেসেজেও ওর সারাদিনের ক্লান্তি দূর হয়ে যায়। সাগরকে একটু ভালোবাসা আর যত্নে রেখো Annu।</p>'
-            ],
-            twentyDays: [
-                '<p>৬ নভেম্বর থেকে ২৬ নভেম্বর—এই ২০ দিন সাগরের জন্য কতটা ভারী ছিল, তা শুধু ওর মনই জানে। রাগ-অভিমান শেষে ও যখন কষ্ট করে সরি বলে ফিরে এসেছে, তখন একটাই কথা প্রমাণ হয়েছে—ও তোমাকে কখনো হারাতে চায় না।</p><p>এখন সব অভিমান ভুলে সাগরকে অনেক যত্ন করে রেখে দিও Annu।</p>'
-            ],
-            loveCare: [
-                '<p>Annu, সাগর তোমাকে নিজের চেয়েও বেশি ভালোবাসে। ওর প্রতিটি ভাবনায় শুধু তুমিই আছো।</p><p><strong>তুমি সাগরকে অনেক যত্ন করে রেখে দিও</strong>—কারণ ও সত্যিই খুব ভালো মন দিয়ে তোমাকে ভালোবাসে।</p>',
-                '<p>ভালোবাসা মানেই একে অপরকে আগলে রাখা। সাগর যেমন তোমাকে ওর পুরো পৃথিবী মনে করে, তুমিও ওর হাতটা শক্ত করে ধরে রেখো।</p><p>সাগর তোমাকে অনেক ভালোবাসে Annu!</p>'
-            ],
-            sweetMsg: [
-                '<p><em>"প্রিয় Annu, সারাদিন যত ব্যস্তই থাকো না কেন, শুধু মনে রেখো—দূরে থেকেও সাগর প্রতিটা মুহূর্ত তোমাকে ভেবেই হাসে। ভালো থেকো, আর সাগরকে অনেক যত্নে রেখো।"</em></p>',
-                '<p><em>"তুমি আমার জীবনের সবচেয়ে সুন্দর উপহার, Annu। তোমার একটা ছোট্ট মেসেজেই আমার পুরো দিনটা রঙিন হয়ে যায়। অনেক ভালোবাসি তোমায়।"</em> — তোমার Sagor</p>'
-            ],
-            general: [
-                '<p>Annu, তোমার প্রতিটি কথাই সাগরের কাছে অনেক দামি। ও তোমাকে সত্যিই মন থেকে ভালোবাসে এবং সবসময় তোমার পাশে থাকতে চায়।</p><p><strong>তুমি সাগরকে অনেক যত্ন করে রেখে দিও</strong>—আর বলো, আর কী শুনতে চাও?</p>',
-                '<p>তোমার সাথে কথা বলতে পারলেই সাগরের মনটা ভালো হয়ে যায়! তুমি চাইলে আমাদের ১৪ জুনের গল্প, একটা সুন্দর শায়েরি, অথবা নতুন যুগল ছবি বানাতে বলতে পারো।</p><p>সাগর তোমাকে অনেক ভালোবাসে Annu।</p>'
-            ]
+  const commonQuestions = [
+    ['আমাদের গল্প', 'ছোটবেলা থেকে ১৪ জুন পর্যন্ত আমাদের গল্প বলো'],
+    ['একটা শায়েরি', 'আমাদের ভালোবাসা নিয়ে সুন্দর একটা শায়েরি বলো'],
+    ['সাগরের ভালোবাসা', 'সাগর আমাকে কতটা ভালোবাসে আর আমি ওকে কীভাবে যত্ন করব?'],
+    ['কল ও ছবির অভিমান', 'দূরত্ব আর কল/ছবি না দিতে পারা নিয়ে রোমান্টিক কথা বলো'],
+    ['ভবিষ্যতের স্বপ্ন', 'ভবিষ্যতে আমাদের একসাথে থাকার স্বপ্ন নিয়ে কিছু বলো']
+  ];
+
+  const KEY = 'annu_live_v1';
+  const defaultState = {
+    activeId: 'c1',
+    chats: [{
+      id: 'c1',
+      title: '১৪ জুনের গল্প',
+      messages: [{
+        role: 'bot',
+        text: 'হাই Annu! সাগর তোমার জন্য এই জায়গাটা বানিয়েছে। সাগর তোমাকে অনেক ভালোবাসে—তুমিও সাগরকে অনেক যত্ন করে রেখো।'
+      }]
+    }]
+  };
+
+  let state = (() => {
+    try { return { ...defaultState, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
+    catch { return defaultState; }
+  })();
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const activeChat = () => state.chats.find(c => c.id === state.activeId) || state.chats[0];
+
+  const messagesEl = document.getElementById('messages');
+  const inputEl = document.getElementById('input');
+  const drawerEl = document.getElementById('drawer');
+
+  const icons = {
+    copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+    like: '<svg viewBox="0 0 24 24"><path d="M7 11v10H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3zm0 0 4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2l-1.5 7a2 2 0 0 1-2 1.5H7"/></svg>',
+    dislike: '<svg viewBox="0 0 24 24"><path d="M17 13V3h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-3zm0 0-4 8a2 2 0 0 1-2-2v-4H5a2 2 0 0 1-2-2l1.5-7a2 2 0 0 1 2-1.5H17"/></svg>',
+    share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+    speak: '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>'
+  };
+
+  function smartFallback(q) {
+    const t = q.toLowerCase();
+    if (t.includes('শায়েরি') || t.includes('কবিতা') || t.includes('শাড়ি')) {
+      return 'দূরত্ব যতই হোক, চোখের আড়ালে থাকলেও তুমি সাগরের প্রতিটি প্রার্থনায় আছো। সাগর তোমাকে অনেক ভালোবাসে—তুমিও ওকে অনেক যত্ন করে রেখো।';
+    }
+    if (t.includes('কল') || t.includes('ভিডিও') || t.includes('ছবি')) {
+      return 'মা-বোনের পাশে বসে কল বা ছবি না দিতে পারলেও সাগর তোমার অভিমান বোঝে। ও শুধু চায় তুমি ভালো থাকো, আর সাগরকে একটু যত্ন করে আগলে রেখো।';
+    }
+    if (t.includes('গল্প') || t.includes('১৪ জুন')) {
+      return 'ছোটবেলা থেকে ভালোবেসে, ব্লক খাওয়ার পরও TikTok repost দেখে অপেক্ষা করা সাগরের কাছে ১৪ জুন ছিল জীবনের সেরা দিন। ও তোমাকে অনেক ভালোবাসে।';
+    }
+    return 'Annu, তোমার এই প্রশ্নটা খুব সুন্দর। সাগর তোমাকে অনেক ভালোবাসে—তুমিও সাগরকে অনেক যত্ন করে রেখো, সবসময় ওর পাশে থেকো।';
+  }
+
+  async function askAI(prompt) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(CONFIG.apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: `${STORY_PROMPT}\n\nUser: ${prompt}` }] }] })
+        }
+      );
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || smartFallback(prompt);
+    } catch {
+      return smartFallback(prompt);
+    }
+  }
+
+  function renderChips() {
+    const chipsEl = document.getElementById('chips');
+    chipsEl.innerHTML = '';
+    commonQuestions.forEach(([label, q]) => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = label;
+      b.onclick = () => send(q);
+      chipsEl.appendChild(b);
+    });
+  }
+
+  function render() {
+    const c = activeChat();
+    messagesEl.innerHTML = '';
+    c.messages.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'row ' + m.role;
+      if (m.role === 'bot') {
+        const av = document.createElement('div');
+        av.className = 'av';
+        av.textContent = 'A';
+        row.appendChild(av);
+      }
+      const col = document.createElement('div');
+      col.style.maxWidth = '84%';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.style.maxWidth = '100%';
+      bubble.textContent = m.text;
+      col.appendChild(bubble);
+
+      if (m.role === 'bot') {
+        const act = document.createElement('div');
+        act.className = 'actions';
+        act.innerHTML = `<div class="actions-left"><button data-a="copy">${icons.copy}</button><button data-a="like">${icons.like}</button><button data-a="dislike">${icons.dislike}</button><button data-a="share">${icons.share}</button></div><button data-a="speak">${icons.speak}</button>`;
+        act.querySelector('[data-a="copy"]').onclick = () => navigator.clipboard?.writeText(m.text);
+        act.querySelector('[data-a="share"]').onclick = () => navigator.share ? navigator.share({ text: m.text }) : navigator.clipboard?.writeText(m.text);
+        act.querySelector('[data-a="speak"]').onclick = () => {
+          if ('speechSynthesis' in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(m.text)); }
         };
-
-        const STORY_SLIDES = [
-            {
-                date: 'ছোটবেলার ভালোবাসা',
-                caption: 'বছরের পর বছর অপেক্ষা, রিজেকশন আর ব্লক খাওয়ার পরও সাগর দূর থেকে তোমার TikTok repost-গুলো দেখে ভালোবেসে গেছে।',
-                mode: 'annu'
-            },
-            {
-                date: '১৪ জুন • শুরু',
-                caption: 'অবশেষে এল সেই জাদুর দিন—১৪ জুন, যেদিন তুমি সাগরের হলে আর দুজনের ছোট্ট পৃথিবীটা শুরু হলো।',
-                mode: 'both'
-            },
-            {
-                date: 'দূরত্ব ও ভালোবাসা',
-                caption: 'লং ডিস্টন্স হলেও, কল বা ভিডিও কল না হলেও সাগরের প্রতিটি সকাল ও রাত শুধু তোমাকেই ভেবে কাটে।',
-                mode: 'sagor'
-            },
-            {
-                date: 'Sagor ❤ Annu',
-                caption: 'তুমি সাগরকে অনেক যত্ন করে রেখে দিও Annu—কারণ ও তোমাকে ওর পুরো পৃথিবী মনে করে ভালোবাসে।',
-                mode: 'both'
-            }
-        ];
-
-        const lastPickIndex = {};
-        function pickVaried(key) {
-            const list = OFFLINE_POOLS[key] || OFFLINE_POOLS.general;
-            const prev = lastPickIndex[key] === undefined ? -1 : lastPickIndex[key];
-            const next = (prev + 1) % list.length;
-            lastPickIndex[key] = next;
-            return list[next];
-        }
-
-        function cloneData(obj) {
-            return JSON.parse(JSON.stringify(obj));
-        }
-
-        function loadState() {
-            const fallback = {
-                settings: {
-                    provider: 'gemini',
-                    apiKey: DEFAULT_API_KEY,
-                    model: 'gemini-2.5-flash'
-                },
-                photos: {
-                    bgPhoto: '',
-                    annuPhoto: '',
-                    sagorPhoto: '',
-                    bgOpacity: 25,
-                    bgEnabled: true
-                },
-                chats: cloneData(DEFAULT_CHATS)
-            };
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return fallback;
-                const parsed = JSON.parse(raw);
-                const mergedSettings = Object.assign({}, fallback.settings, parsed.settings || {});
-                if (!mergedSettings.apiKey) {
-                    mergedSettings.apiKey = DEFAULT_API_KEY;
-                }
-                return {
-                    settings: mergedSettings,
-                    photos: Object.assign({}, fallback.photos, parsed.photos || {}),
-                    chats: Array.isArray(parsed.chats) && parsed.chats.length > 0 ? parsed.chats : fallback.chats
-                };
-            } catch (e) {
-                return fallback;
-            }
-        }
-
-        let state = loadState();
-        let activeChatId = null;
-        let activeSpeakBtn = null;
-        let toastTimer = null;
-        let currentSlide = 0;
-        let storyAutoTimer = null;
-
-        const chatContainer = document.getElementById('chatContainer');
-        const messageInput = document.getElementById('messageInput');
-        const sidebarDrawer = document.getElementById('sidebarDrawer');
-        const drawerBackdrop = document.getElementById('drawerBackdrop');
-        const chatHistoryList = document.getElementById('chatHistoryList');
-        const settingsModal = document.getElementById('settingsModal');
-        const storyModal = document.getElementById('storyModal');
-
-        function getAnnuSrc() {
-            return state.photos.annuPhoto || ANNU_PLACEHOLDER;
-        }
-
-        function getSagorSrc() {
-            return state.photos.sagorPhoto || SAGOR_PLACEHOLDER;
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (e) {
-                showToast('ছবিটা বড় হওয়ায় সাময়িক মেমোরিতে রাখা হয়েছে');
-            }
-            updateApiStatusDot();
-        }
-
-        function updateApiStatusDot() {
-            const dot = document.getElementById('apiStatusDot');
-            if (!dot) return;
-            if (state.settings.apiKey) {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
-                dot.title = 'Live API Ready';
-            } else {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0';
-                dot.title = 'Offline Smart Mode';
-            }
-        }
-
-        function initFloatingHearts() {
-            const layer = document.getElementById('floatingHeartsLayer');
-            if (!layer) return;
-            layer.innerHTML = '';
-            const count = 12;
-            for (let i = 0; i < count; i++) {
-                const el = document.createElement('div');
-                el.className = 'floating-heart text-rose-400';
-                const left = (i * 8.5 + (Math.random() * 6)) % 96;
-                const size = 12 + Math.floor(Math.random() * 14);
-                const duration = 9 + Math.random() * 7;
-                const delay = Math.random() * -12;
-                el.style.left = left + '%';
-                el.style.width = size + 'px';
-                el.style.height = size + 'px';
-                el.style.animationDuration = duration + 's';
-                el.style.animationDelay = delay + 's';
-                el.innerHTML = '<svg fill="currentColor" viewBox="0 0 24 24" class="w-full h-full"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
-                layer.appendChild(el);
-            }
-        }
-
-        function applyPhotosUI() {
-            const bgLayer = document.getElementById('chatBgLayer');
-            const bgPhoto = state.photos.bgPhoto || state.photos.annuPhoto;
-            const bgOpacity = state.photos.bgOpacity;
-            const bgEnabled = state.photos.bgEnabled;
-
-            if (bgLayer) {
-                if (bgPhoto) {
-                    bgLayer.style.backgroundImage = 'url("' + bgPhoto + '")';
-                } else {
-                    bgLayer.style.backgroundImage = 'radial-gradient(circle at 20% 20%, #ffe4e6 0%, #fce7f3 48%, #fff1f2 100%)';
-                }
-                bgLayer.style.opacity = bgEnabled ? String(bgOpacity / 100) : '0';
-            }
-
-            const annuThumb = document.getElementById('annuThumb');
-            const sagorThumb = document.getElementById('sagorThumb');
-            if (annuThumb) annuThumb.src = getAnnuSrc();
-            if (sagorThumb) sagorThumb.src = getSagorSrc();
-
-            const heroAnnu = document.getElementById('heroAnnuImg');
-            const heroSagor = document.getElementById('heroSagorImg');
-            if (heroAnnu) heroAnnu.src = getAnnuSrc();
-            if (heroSagor) heroSagor.src = getSagorSrc();
-
-            const slider = document.getElementById('bgOpacitySlider');
-            const valLabel = document.getElementById('bgOpacityVal');
-            const toggle = document.getElementById('bgToggle');
-            if (slider) slider.value = bgOpacity;
-            if (valLabel) valLabel.textContent = bgOpacity + '%';
-            if (toggle) toggle.checked = bgEnabled;
-        }
-
-        function handlePhotoUpload(event, key) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                state.photos[key] = e.target.result;
-                if (key === 'annuPhoto' && !state.photos.bgPhoto) {
-                    state.photos.bgPhoto = e.target.result;
-                }
-                saveState();
-                applyPhotosUI();
-                showToast('ছবি সফলভাবে সেভ হয়েছে!');
-            };
-            reader.readAsDataURL(file);
-            event.target.value = '';
-        }
-
-        function updateBgOpacity(val) {
-            state.photos.bgOpacity = parseInt(val, 10) || 25;
-            const valLabel = document.getElementById('bgOpacityVal');
-            if (valLabel) valLabel.textContent = state.photos.bgOpacity + '%';
-            applyPhotosUI();
-            saveState();
-        }
-
-        function toggleBgPhoto(enabled) {
-            state.photos.bgEnabled = !!enabled;
-            applyPhotosUI();
-            saveState();
-        }
-
-        function resetBgPhoto() {
-            state.photos.bgPhoto = '';
-            saveState();
-            applyPhotosUI();
-            showToast('ব্যাকগ্রাউন্ড রিসেট করা হয়েছে');
-        }
-
-        /* Cinematic Mini Video Slideshow Controls */
-        function openStoryModal() {
-            currentSlide = 0;
-            storyModal.classList.remove('hidden');
-            storyModal.classList.add('flex');
-            renderStorySlide();
-            startStoryAuto();
-        }
-
-        function closeStoryModal() {
-            storyModal.classList.add('hidden');
-            storyModal.classList.remove('flex');
-            stopStoryAuto();
-        }
-
-        function startStoryAuto() {
-            stopStoryAuto();
-            storyAutoTimer = setInterval(function () {
-                currentSlide = (currentSlide + 1) % STORY_SLIDES.length;
-                renderStorySlide();
-            }, 4200);
-        }
-
-        function stopStoryAuto() {
-            if (storyAutoTimer) {
-                clearInterval(storyAutoTimer);
-                storyAutoTimer = null;
-            }
-        }
-
-        function nextStorySlide() {
-            currentSlide = (currentSlide + 1) % STORY_SLIDES.length;
-            renderStorySlide();
-            startStoryAuto();
-        }
-
-        function prevStorySlide() {
-            currentSlide = (currentSlide - 1 + STORY_SLIDES.length) % STORY_SLIDES.length;
-            renderStorySlide();
-            startStoryAuto();
-        }
-
-        function renderStorySlide() {
-            const slide = STORY_SLIDES[currentSlide];
-            const barsEl = document.getElementById('storyProgressBars');
-            const visualEl = document.getElementById('storyVisual');
-            const dateBadge = document.getElementById('storyDateBadge');
-            const captionEl = document.getElementById('storyCaption');
-            const counterEl = document.getElementById('storyCounter');
-
-            if (barsEl) {
-                let barsHtml = '';
-                for (let i = 0; i < STORY_SLIDES.length; i++) {
-                    barsHtml += '<div class="flex-1 h-1 rounded-full ' + (i <= currentSlide ? 'bg-rose-400' : 'bg-white/25') + ' transition-all duration-300"></div>';
-                }
-                barsEl.innerHTML = barsHtml;
-            }
-
-            if (visualEl) {
-                const annuSrc = getAnnuSrc();
-                const sagorSrc = getSagorSrc();
-                if (slide.mode === 'both') {
-                    visualEl.innerHTML =
-                        '<div class="flex items-center justify-center gap-3">' +
-                            '<img src="' + sagorSrc + '" alt="Sagor" class="w-28 h-36 rounded-2xl object-cover border-2 border-rose-300/70 shadow-2xl -rotate-3">' +
-                            '<div class="w-9 h-9 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-lg heart-pulse shrink-0">' +
-                                '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' +
-                            '</div>' +
-                            '<img src="' + annuSrc + '" alt="Annu" class="w-28 h-36 rounded-2xl object-cover border-2 border-rose-300/70 shadow-2xl rotate-3">' +
-                        '</div>';
-                } else if (slide.mode === 'annu') {
-                    visualEl.innerHTML = '<img src="' + annuSrc + '" alt="Annu" class="w-44 h-52 rounded-3xl object-cover border-2 border-rose-300/80 shadow-2xl">';
-                } else {
-                    visualEl.innerHTML = '<img src="' + sagorSrc + '" alt="Sagor" class="w-44 h-52 rounded-3xl object-cover border-2 border-rose-300/80 shadow-2xl">';
-                }
-            }
-
-            if (dateBadge) dateBadge.textContent = slide.date;
-            if (captionEl) captionEl.textContent = slide.caption;
-            if (counterEl) counterEl.textContent = (currentSlide + 1) + ' / ' + STORY_SLIDES.length;
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            if (!toast) return;
-            toast.textContent = msg;
-            toast.classList.remove('opacity-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(function () {
-                toast.classList.add('opacity-0');
-            }, 2200);
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        function scrollToBottom() {
-            chatContainer.scrollTo({
-                top: chatContainer.scrollHeight,
-                behavior: 'smooth'
-            });
-        }
-
-        /* Action Bar under every AI message (SVG only, no emojis, no 3-dot menu) */
-        function createActionBarHTML() {
-            return (
-                '<div class="ai-action-bar flex items-center justify-between pt-1.5 pl-0.5 pr-1 text-slate-500">' +
-                    '<div class="flex items-center gap-0.5">' +
-                        '<button type="button" onclick="handleCopy(this)" class="w-8 h-8 rounded-full hover:bg-rose-50 flex items-center justify-center transition active:scale-90" title="Copy" aria-label="Copy">' +
-                            '<svg class="copy-icon w-[16px] h-[16px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>' +
-                            '<svg class="check-icon w-[16px] h-[16px] hidden text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>' +
-                        '</button>' +
-                        '<button type="button" onclick="handleLike(this)" class="like-btn w-8 h-8 rounded-full hover:bg-rose-50 flex items-center justify-center transition active:scale-90" title="Like" aria-label="Like" aria-pressed="false">' +
-                            '<svg class="w-[16px] h-[16px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>' +
-                        '</button>' +
-                        '<button type="button" onclick="handleDislike(this)" class="dislike-btn w-8 h-8 rounded-full hover:bg-rose-50 flex items-center justify-center transition active:scale-90" title="Dislike" aria-label="Dislike" aria-pressed="false">' +
-                            '<svg class="w-[16px] h-[16px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path></svg>' +
-                        '</button>' +
-                        '<button type="button" onclick="handleShare(this)" class="w-8 h-8 rounded-full hover:bg-rose-50 flex items-center justify-center transition active:scale-90" title="Share" aria-label="Share">' +
-                            '<svg class="w-[16px] h-[16px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>' +
-                        '</button>' +
-                    '</div>' +
-                    '<button type="button" onclick="handleSpeak(this)" class="speak-btn w-8 h-8 rounded-full hover:bg-rose-50 flex items-center justify-center transition active:scale-90" title="Listen" aria-label="Listen" aria-pressed="false">' +
-                        '<svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>' +
-                    '</button>' +
-                '</div>'
-            );
-        }
-
-        function getMessageText(btn) {
-            const wrapper = btn.closest('.ai-message-wrapper');
-            const el = wrapper ? wrapper.querySelector('.ai-message-content') : null;
-            return el ? el.innerText.trim() : '';
-        }
-
-        function handleCopy(btn) {
-            const text = getMessageText(btn);
-            if (!text) return;
-            try {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.focus();
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-            } catch (e) {
-                console.error(e);
-            }
-            const copyIcon = btn.querySelector('.copy-icon');
-            const checkIcon = btn.querySelector('.check-icon');
-            if (copyIcon && checkIcon) {
-                copyIcon.classList.add('hidden');
-                checkIcon.classList.remove('hidden');
-                setTimeout(function () {
-                    copyIcon.classList.remove('hidden');
-                    checkIcon.classList.add('hidden');
-                }, 1400);
-            }
-            showToast('Copied!');
-        }
-
-        function handleLike(btn) {
-            const bar = btn.closest('.ai-action-bar');
-            const dislikeBtn = bar.querySelector('.dislike-btn');
-            const svg = btn.querySelector('svg');
-            const active = btn.getAttribute('aria-pressed') === 'true';
-            if (!active) {
-                btn.setAttribute('aria-pressed', 'true');
-                btn.classList.add('text-rose-600', 'bg-rose-50');
-                svg.setAttribute('fill', 'currentColor');
-                if (dislikeBtn) {
-                    dislikeBtn.setAttribute('aria-pressed', 'false');
-                    dislikeBtn.classList.remove('text-slate-700', 'bg-slate-100');
-                    dislikeBtn.querySelector('svg').setAttribute('fill', 'none');
-                }
-                showToast('ভালো লেগেছে জেনে খুব খুশি হলাম!');
-            } else {
-                btn.setAttribute('aria-pressed', 'false');
-                btn.classList.remove('text-rose-600', 'bg-rose-50');
-                svg.setAttribute('fill', 'none');
-            }
-        }
-
-        function handleDislike(btn) {
-            const bar = btn.closest('.ai-action-bar');
-            const likeBtn = bar.querySelector('.like-btn');
-            const svg = btn.querySelector('svg');
-            const active = btn.getAttribute('aria-pressed') === 'true';
-            if (!active) {
-                btn.setAttribute('aria-pressed', 'true');
-                btn.classList.add('text-slate-700', 'bg-slate-100');
-                svg.setAttribute('fill', 'currentColor');
-                if (likeBtn) {
-                    likeBtn.setAttribute('aria-pressed', 'false');
-                    likeBtn.classList.remove('text-rose-600', 'bg-rose-50');
-                    likeBtn.querySelector('svg').setAttribute('fill', 'none');
-                }
-                showToast('মতামত জানানোর জন্য ধন্যবাদ');
-            } else {
-                btn.setAttribute('aria-pressed', 'false');
-                btn.classList.remove('text-slate-700', 'bg-slate-100');
-                svg.setAttribute('fill', 'none');
-            }
-        }
-
-        function handleShare(btn) {
-            const text = getMessageText(btn);
-            if (navigator.share) {
-                navigator.share({ title: 'Annu', text: text }).catch(function () {});
-            } else {
-                handleCopy(btn);
-                showToast('শেয়ার করার জন্য কপি হয়েছে!');
-            }
-        }
-
-        function handleSpeak(btn) {
-            if (!('speechSynthesis' in window)) {
-                showToast('অডিও সাপোর্ট পাওয়া যায়নি');
-                return;
-            }
-            const same = activeSpeakBtn === btn;
-            window.speechSynthesis.cancel();
-            if (activeSpeakBtn) {
-                activeSpeakBtn.setAttribute('aria-pressed', 'false');
-                activeSpeakBtn.classList.remove('text-rose-600', 'bg-rose-50', 'animate-pulse');
-                activeSpeakBtn = null;
-            }
-            if (same) {
-                showToast('অডিও বন্ধ করা হয়েছে');
-                return;
-            }
-            const text = getMessageText(btn);
-            if (!text) return;
-            const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = 'bn-BD';
-            utter.rate = 0.96;
-            btn.setAttribute('aria-pressed', 'true');
-            btn.classList.add('text-rose-600', 'bg-rose-50', 'animate-pulse');
-            activeSpeakBtn = btn;
-            utter.onend = utter.onerror = function () {
-                if (activeSpeakBtn === btn) {
-                    btn.setAttribute('aria-pressed', 'false');
-                    btn.classList.remove('text-rose-600', 'bg-rose-50', 'animate-pulse');
-                    activeSpeakBtn = null;
-                }
-            };
-            window.speechSynthesis.speak(utter);
-            showToast('অডিও প্লে হচ্ছে...');
-        }
-
-        function renderWelcomeScreen() {
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-            activeSpeakBtn = null;
-            const annuSrc = getAnnuSrc();
-            const sagorSrc = getSagorSrc();
-
-            chatContainer.innerHTML =
-                '<div class="msg-enter space-y-3.5 pt-1">' +
-                    /* Cinematic Welcome Hero Card */
-                    '<div class="bg-gradient-to-br from-rose-600 via-rose-500 to-pink-500 rounded-3xl p-4 text-white shadow-card relative overflow-hidden">' +
-                        '<div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-white/15 blur-xl pointer-events-none"></div>' +
-                        '<div class="flex items-center justify-center gap-3 mb-3.5 pt-1 relative z-10">' +
-                            '<img id="heroSagorImg" src="' + sagorSrc + '" alt="Sagor" class="w-16 h-16 rounded-2xl object-cover border-2 border-white/80 shadow-lg -rotate-3 ken-burns">' +
-                            '<div class="w-9 h-9 rounded-full bg-white text-rose-600 flex items-center justify-center shadow-lg heart-pulse shrink-0">' +
-                                '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' +
-                            '</div>' +
-                            '<img id="heroAnnuImg" src="' + annuSrc + '" alt="Annu" class="w-16 h-16 rounded-2xl object-cover border-2 border-white/80 shadow-lg rotate-3 ken-burns">' +
-                        '</div>' +
-                        '<div class="text-center relative z-10">' +
-                            '<div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-rose-100 mb-0.5">Since June 14</div>' +
-                            '<h2 class="text-[18px] font-bold tracking-tight mb-2">Sagor &amp; Annu</h2>' +
-                            '<button type="button" onclick="openStoryModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-rose-600 hover:bg-rose-50 text-[12.5px] font-bold shadow-md active:scale-95 transition">' +
-                                '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>' +
-                                'Play Love Story' +
-                            '</button>' +
-                        '</div>' +
-                    '</div>' +
-
-                    /* Welcome Message Card */
-                    '<div class="ai-message-wrapper space-y-1.5">' +
-                        '<div class="ai-message-content bg-white/95 rounded-2xl p-4 shadow-soft border border-rose-100">' +
-                            '<p class="text-[14.5px] leading-relaxed text-slate-900 font-semibold mb-1.5">হাই Annu, এই বিশেষ জায়গাটা সাগর শুধু তোমার জন্য বানিয়েছে।</p>' +
-                            '<p class="text-[13.5px] leading-relaxed text-slate-600">কারণ ও তোমাকে অনেক ভালোবাসে। নিচের যেকোনো প্রশ্নে ক্লিক করো অথবা নিজের মতো যা খুশি জিজ্ঞেস করো। <strong>তুমি সাগরকে অনেক যত্ন করে রেখে দিও।</strong></p>' +
-                        '</div>' +
-                        createActionBarHTML() +
-                    '</div>' +
-
-                    /* Rich Quick-Suggestion Chips */
-                    '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">' +
-                        '<button type="button" onclick="sendQuickPrompt(\'আমাদের ১৪ জুনের গল্প বলো\')" class="text-left px-3.5 py-2.5 rounded-2xl bg-white/95 border border-rose-200/80 text-slate-700 text-[12.5px] font-medium shadow-sm hover:border-rose-400 hover:bg-rose-50 hover:text-rose-700 active:scale-95 transition">আমাদের ১৪ জুনের গল্প বলো</button>' +
-                        '<button type="button" onclick="sendQuickPrompt(\'সুন্দর একটা শায়েরি শোনাও\')" class="text-left px-3.5 py-2.5 rounded-2xl bg-white/95 border border-rose-200/80 text-slate-700 text-[12.5px] font-medium shadow-sm hover:border-rose-400 hover:bg-rose-50 hover:text-rose-700 active:scale-95 transition">সুন্দর একটা শায়েরি শোনাও</button>' +
-                        '<button type="button" onclick="sendQuickPrompt(\'সাগর আমাকে কতটা ভালোবাসে?\')" class="text-left px-3.5 py-2.5 rounded-2xl bg-white/95 border border-rose-200/80 text-slate-700 text-[12.5px] font-medium shadow-sm hover:border-rose-400 hover:bg-rose-50 hover:text-rose-700 active:scale-95 transition">সাগর আমাকে কতটা ভালোবাসে?</button>' +
-                        '<button type="button" onclick="sendQuickPrompt(\'আমাদের একটা নতুন ছবি বানাও\')" class="text-left px-3.5 py-2.5 rounded-2xl bg-rose-50 border border-rose-300/90 text-rose-700 text-[12.5px] font-semibold shadow-sm hover:bg-rose-100 active:scale-95 transition">আমাদের একটা নতুন ছবি বানাও</button>' +
-                        '<button type="button" onclick="sendQuickPrompt(\'লং ডিস্টন্স আর অভিমান নিয়ে বলো\')" class="text-left px-3.5 py-2.5 rounded-2xl bg-white/95 border border-rose-200/80 text-slate-700 text-[12.5px] font-medium shadow-sm hover:border-rose-400 hover:bg-rose-50 hover:text-rose-700 active:scale-95 transition">লং ডিস্টন্স আর অভিমান নিয়ে বলো</button>' +
-                        '<button type="button" onclick="sendQuickPrompt(\'সাগরের পক্ষ থেকে একটা মিষ্টি মেসেজ দাও\')" class="text-left px-3.5 py-2.5 rounded-2xl bg-white/95 border border-rose-200/80 text-slate-700 text-[12.5px] font-medium shadow-sm hover:border-rose-400 hover:bg-rose-50 hover:text-rose-700 active:scale-95 transition">সাগরের পক্ষ থেকে একটা মিষ্টি মেসেজ দাও</button>' +
-                    '</div>' +
-                '</div>';
-        }
-
-        function renderHistoryList() {
-            chatHistoryList.innerHTML = '';
-            state.chats.forEach(function (c) {
-                const active = c.id === activeChatId;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.onclick = function () { loadConversation(c.id); };
-                btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl text-[14px] truncate transition ' + (active ? 'bg-rose-50 text-rose-700 font-semibold' : 'text-slate-700 hover:bg-slate-100');
-                btn.textContent = c.title;
-                chatHistoryList.appendChild(btn);
-            });
-        }
-
-        function openDrawer() {
-            renderHistoryList();
-            sidebarDrawer.classList.remove('-translate-x-full');
-            drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
-        }
-
-        function closeDrawer() {
-            sidebarDrawer.classList.add('-translate-x-full');
-            drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
-        }
-
-        function openSettingsModal() {
-            document.getElementById('providerSelect').value = state.settings.provider;
-            document.getElementById('apiKeyInput').value = state.settings.apiKey;
-            document.getElementById('modelInput').value = state.settings.model;
-            settingsModal.classList.remove('hidden');
-            settingsModal.classList.add('flex');
-        }
-
-        function closeSettingsModal() {
-            settingsModal.classList.add('hidden');
-            settingsModal.classList.remove('flex');
-        }
-
-        function saveSettings() {
-            const provider = document.getElementById('providerSelect').value;
-            state.settings = {
-                provider: provider,
-                apiKey: document.getElementById('apiKeyInput').value.trim(),
-                model: document.getElementById('modelInput').value.trim() || (provider === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini')
-            };
-            saveState();
-            closeSettingsModal();
-            showToast(state.settings.apiKey ? 'Live API সেভ হয়েছে!' : 'Offline স্মার্ট মোড চালু');
-        }
-
-        function clearApiKey() {
-            state.settings.apiKey = '';
-            document.getElementById('apiKeyInput').value = '';
-            saveState();
-            showToast('API Key মুছে ফেলা হয়েছে');
-        }
-
-        function loadConversation(id) {
-            const c = state.chats.find(function (x) { return x.id === id; });
-            if (!c) return;
-            activeChatId = id;
-            chatContainer.innerHTML = '';
-            c.messages.forEach(function (m) {
-                if (m.role === 'user') appendUserMessage(m.text);
-                else appendAIMessage(m.html);
-            });
-            closeDrawer();
-            scrollToBottom();
-        }
-
-        function resetChat() {
-            activeChatId = null;
-            renderWelcomeScreen();
-            showToast('নতুন চ্যাট শুরু হয়েছে');
-        }
-
-        function startNewChatFromDrawer() {
-            resetChat();
-            closeDrawer();
-        }
-
-        function appendUserMessage(text) {
-            const div = document.createElement('div');
-            div.className = 'msg-enter flex justify-end';
-            div.innerHTML = '<div class="max-w-[82%] bg-rose-600 text-white px-4 py-2.5 rounded-2xl rounded-br-sm shadow-sm text-[14.5px] leading-relaxed whitespace-pre-wrap">' + escapeHtml(text) + '</div>';
-            chatContainer.appendChild(div);
-            scrollToBottom();
-        }
-
-        function showTypingIndicator() {
-            removeTypingIndicator();
-            const div = document.createElement('div');
-            div.id = 'typingIndicator';
-            div.className = 'msg-enter flex items-center gap-2';
-            div.innerHTML =
-                '<div class="w-7 h-7 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">' +
-                    '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' +
-                '</div>' +
-                '<div class="bg-white/95 border border-rose-100 px-4 py-3 rounded-2xl shadow-soft flex items-center gap-1.5">' +
-                    '<span class="w-2 h-2 bg-rose-400 rounded-full typing-dot"></span>' +
-                    '<span class="w-2 h-2 bg-rose-400 rounded-full typing-dot"></span>' +
-                    '<span class="w-2 h-2 bg-rose-400 rounded-full typing-dot"></span>' +
-                '</div>';
-            chatContainer.appendChild(div);
-            scrollToBottom();
-        }
-
-        function removeTypingIndicator() {
-            const el = document.getElementById('typingIndicator');
-            if (el) el.remove();
-        }
-
-        function appendAIMessage(htmlContent) {
-            removeTypingIndicator();
-            const div = document.createElement('div');
-            div.className = 'msg-enter ai-message-wrapper flex items-start gap-2.5';
-            div.innerHTML =
-                '<div class="w-7 h-7 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-1 shadow-sm">' +
-                    '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' +
-                '</div>' +
-                '<div class="flex-1 min-w-0 max-w-[85%]">' +
-                    '<div class="ai-message-content bg-white/95 border border-rose-100 text-slate-800 px-4 py-3.5 rounded-2xl rounded-tl-sm shadow-soft text-[14.2px] leading-relaxed space-y-2">' +
-                        htmlContent +
-                    '</div>' +
-                    createActionBarHTML() +
-                '</div>';
-            chatContainer.appendChild(div);
-            scrollToBottom();
-        }
-
-        /* Auto-expanding textarea (max 220px). Enter creates a newline; only Send button submits. */
-        function handleInputResize() {
-            messageInput.style.height = 'auto';
-            const maxH = 220;
-            const nextH = Math.min(messageInput.scrollHeight, maxH);
-            messageInput.style.height = nextH + 'px';
-            messageInput.style.overflowY = messageInput.scrollHeight > maxH ? 'auto' : 'hidden';
-            updateTextareaFade();
-        }
-
-        function updateTextareaFade() {
-            if (messageInput.scrollTop > 2) messageInput.classList.add('textarea-scroll-fade');
-            else messageInput.classList.remove('textarea-scroll-fade');
-        }
-
-        function handleFileSelected(e) {
-            const file = e.target.files && e.target.files[0];
-            if (file) showToast('সংযুক্ত হয়েছে: ' + file.name);
-            e.target.value = '';
-        }
-
-        function startVoiceInput() {
-            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SR) {
-                showToast('এই ডিভাইসে ভয়েস ইনপুট সাপোর্ট নেই');
-                return;
-            }
-            const rec = new SR();
-            rec.lang = 'bn-BD';
-            rec.onresult = function (ev) {
-                const text = ev.results[0][0].transcript;
-                messageInput.value = (messageInput.value ? messageInput.value + ' ' : '') + text;
-                handleInputResize();
-            };
-            rec.start();
-            showToast('বলুন, আমি শুনছি...');
-        }
-
-        /* Smart offline contextual router */
-        function getOfflineReply(prompt) {
-            const p = (prompt || '').toLowerCase();
-            if (/(২০\s*দিন|20\s*দিন|নভেম্বর|সরি|ব্রেকআপ|november|sorry)/.test(p)) {
-                return pickVaried('twentyDays');
-            }
-            if (/(মিষ্টি মেসেজ|sweet message|চিঠি|উইল ইউ|লিখে দাও)/.test(p)) {
-                return pickVaried('sweetMsg');
-            }
-            if (/(তৈরি|বানিয়েছ|বানাইছে|বানালো|কীভাবে বানা|কিভাবে বানা|কেন বানা)/.test(p)) {
-                return pickVaried('origin');
-            }
-            if (/(শায়েরি|শায়েরি|শাড়ি|শাড়ি|কবিতা|shayari|poem)/.test(p)) {
-                return pickVaried('shayari');
-            }
-            if (/(১৪\s*জুন|14\s*june|প্রপোজ|ছোটবেলা|টিকটক|tiktok|রিপোস্ট|repost|ব্লক|গল্প)/.test(p)) {
-                return pickVaried('june14');
-            }
-            if (/(কল|ভিডিও|ছবি না|দূরত্ব|লং ডিস্টন্স|মা|বোন|অভিমান|ঝগড়া)/.test(p)) {
-                return pickVaried('longdistance');
-            }
-            if (/(ভালোবাস|ভালবাস|যত্ন|মিস|সাগর)/.test(p)) {
-                return pickVaried('loveCare');
-            }
-            return pickVaried('general');
-        }
-
-        function isImageRequest(prompt) {
-            const p = (prompt || '').toLowerCase();
-            return /(নতুন ছবি|ছবি বানা|ছবি দাও|যুগল ছবি|একসাথে ছবি|আমাদের ছবি|couple photo|generate image|generate photo|create photo|draw us)/.test(p);
-        }
-
-        function loadImage(src) {
-            return new Promise(function (resolve, reject) {
-                const img = new Image();
-                img.crossOrigin = 'anonymous';
-                img.onload = function () { resolve(img); };
-                img.onerror = reject;
-                img.src = src;
-            });
-        }
-
-        async function createCoupleCollage() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 760;
-            canvas.height = 560;
-            const ctx = canvas.getContext('2d');
-
-            const grad = ctx.createLinearGradient(0, 0, 760, 560);
-            grad.addColorStop(0, '#ffe4e6');
-            grad.addColorStop(0.5, '#fbcfe8');
-            grad.addColorStop(1, '#fecdd3');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 760, 560);
-
-            /* Soft ambient light circles */
-            ctx.fillStyle = 'rgba(255,255,255,0.42)';
-            [[95, 95, 58], [670, 120, 74], [150, 460, 46], [620, 450, 62]].forEach(function (c) {
-                ctx.beginPath();
-                ctx.arc(c[0], c[1], c[2], 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            async function drawFrame(src, x, y, w, h, label, tilt) {
-                ctx.save();
-                ctx.translate(x + w / 2, y + h / 2);
-                ctx.rotate(tilt);
-                ctx.shadowColor = 'rgba(190, 18, 60, 0.24)';
-                ctx.shadowBlur = 24;
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(-w / 2 - 12, -h / 2 - 12, w + 24, h + 54);
-                ctx.shadowBlur = 0;
-
-                try {
-                    const img = await loadImage(src);
-                    const ratio = Math.max(w / img.width, h / img.height);
-                    const nw = img.width * ratio;
-                    const nh = img.height * ratio;
-                    ctx.save();
-                    ctx.beginPath();
-                    ctx.rect(-w / 2, -h / 2, w, h);
-                    ctx.clip();
-                    ctx.drawImage(img, -nw / 2, -nh / 2, nw, nh);
-                    ctx.restore();
-                } catch (err) {
-                    ctx.fillStyle = '#fce7f3';
-                    ctx.fillRect(-w / 2, -h / 2, w, h);
-                }
-
-                ctx.fillStyle = '#881337';
-                ctx.font = 'bold 20px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(label, 0, h / 2 + 27);
-                ctx.restore();
-            }
-
-            await drawFrame(getSagorSrc(), 86, 86, 255, 295, 'Sagor', -0.05);
-            await drawFrame(getAnnuSrc(), 419, 86, 255, 295, 'Annu', 0.05);
-
-            /* Center heart badge */
-            ctx.fillStyle = '#e11d48';
-            ctx.beginPath();
-            ctx.arc(380, 232, 28, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 28px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('+', 380, 241);
-
-            ctx.fillStyle = '#881337';
-            ctx.font = 'bold 28px sans-serif';
-            ctx.fillText('Sagor & Annu • Forever', 380, 495);
-            ctx.fillStyle = '#9f1239';
-            ctx.font = '15px sans-serif';
-            ctx.fillText('Since June 14 • Love Without Distance', 380, 524);
-
-            return canvas.toDataURL('image/png');
-        }
-
-        async function generateCoupleImageReply() {
-            const collageUrl = await createCoupleCollage();
-            const hasPhotos = !!(state.photos.annuPhoto && state.photos.sagorPhoto);
-            const note = hasPhotos
-                ? 'তোমাদের দুজনের ছবি মিলিয়ে একটি রোমান্টিক ফ্রেম বানিয়ে দিলাম!'
-                : 'তোমাদের জন্য একটি রোমান্টিক ফ্রেম বানিয়ে দিলাম! Settings থেকে দুজনের আসল ছবি আপলোড করলে আরও সুন্দর হবে।';
-            return (
-                '<p><strong>Annu</strong>, ' + note + ' <strong>তুমি সাগরকে অনেক যত্ন করে রেখে দিও।</strong></p>' +
-                '<img src="' + collageUrl + '" alt="Sagor and Annu" class="w-full rounded-2xl border border-rose-200 shadow-sm mt-1">' +
-                '<a href="' + collageUrl + '" download="sagor-annu-forever.png" class="inline-block mt-2 px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[12px] font-semibold">Download Collage</a>'
-            );
-        }
-
-        async function getAIReply(prompt) {
-            if (isImageRequest(prompt)) {
-                return await generateCoupleImageReply();
-            }
-
-            const provider = state.settings.provider;
-            const apiKey = state.settings.apiKey;
-            const model = state.settings.model;
-
-            if (!apiKey) {
-                return getOfflineReply(prompt);
-            }
-
-            try {
-                if (provider === 'gemini') {
-                    const m = model || 'gemini-2.5-flash';
-                    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent?key=' + encodeURIComponent(apiKey), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: [{ parts: [{ text: STORY_SYSTEM_PROMPT + '\n\nAnnu asks: ' + prompt }] }]
-                        })
-                    });
-                    if (res.ok) {
-                        const data = await res.json();
-                        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-                        if (text) return '<p>' + escapeHtml(text).replace(/\n/g, '<br>') + '</p>';
-                    }
-                } else {
-                    const m = model || 'gpt-4o-mini';
-                    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
-                        body: JSON.stringify({
-                            model: m,
-                            messages: [
-                                { role: 'system', content: STORY_SYSTEM_PROMPT },
-                                { role: 'user', content: prompt }
-                            ]
-                        })
-                    });
-                    if (res.ok) {
-                        const data = await res.json();
-                        const text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-                        if (text) return '<p>' + escapeHtml(text).replace(/\n/g, '<br>') + '</p>';
-                    }
-                }
-            } catch (err) {
-                console.warn('Live API unavailable, using rich offline engine:', err);
-            }
-            return getOfflineReply(prompt);
-        }
-
-        async function processMessage(text) {
-            appendUserMessage(text);
-            showTypingIndicator();
-            const replyHtml = await getAIReply(text);
-
-            if (!activeChatId) {
-                activeChatId = 'chat-' + Date.now();
-                state.chats.unshift({
-                    id: activeChatId,
-                    title: text.slice(0, 28),
-                    messages: [
-                        { role: 'user', text: text },
-                        { role: 'ai', html: replyHtml }
-                    ]
-                });
-            } else {
-                const c = state.chats.find(function (x) { return x.id === activeChatId; });
-                if (c) {
-                    c.messages.push({ role: 'user', text: text });
-                    c.messages.push({ role: 'ai', html: replyHtml });
-                }
-            }
-            saveState();
-
-            setTimeout(function () {
-                appendAIMessage(replyHtml);
-            }, 320);
-        }
-
-        function handleSend(e) {
-            e.preventDefault();
-            const text = messageInput.value.trim();
-            if (!text) {
-                showToast('অনুগ্রহ করে কিছু লিখো...');
-                return;
-            }
-            messageInput.value = '';
-            messageInput.style.height = 'auto';
-            messageInput.style.overflowY = 'hidden';
-            messageInput.classList.remove('textarea-scroll-fade');
-            processMessage(text);
-        }
-
-        function sendQuickPrompt(text) {
-            processMessage(text);
-        }
-
-        window.onload = function () {
-            initFloatingHearts();
-            renderWelcomeScreen();
-            renderHistoryList();
-            updateApiStatusDot();
-            applyPhotosUI();
-        };
-    </script>
+        col.appendChild(act);
+      }
+      row.appendChild(col);
+      messagesEl.appendChild(row);
+    });
+
+    const histEl = document.getElementById('hist');
+    histEl.innerHTML = '';
+    state.chats.forEach(item => {
+      const d = document.createElement('div');
+      d.className = 'hist-item';
+      d.textContent = item.title;
+      d.onclick = () => { state.activeId = item.id; save(); render(); closeDrawer(); };
+      histEl.appendChild(d);
+    });
+    document.getElementById('chat').scrollTop = document.getElementById('chat').scrollHeight;
+  }
+
+  async function send(override) {
+    const text = (override ?? inputEl.value).trim();
+    if (!text) return;
+    const c = activeChat();
+    if (c.messages.length === 1) c.title = text.slice(0, 24);
+    c.messages.push({ role: 'user', text });
+    if (!override) { inputEl.value = ''; inputEl.style.height = 'auto'; }
+    save();
+    render();
+    const reply = await askAI(text);
+    c.messages.push({ role: 'bot', text: reply });
+    save();
+    render();
+  }
+
+  function newChat() {
+    const id = 'c-' + Date.now();
+    state.chats.unshift({ id, title: 'নতুন চ্যাট', messages: [{ role: 'bot', text: 'বলো Annu, সাগর তোমাকে অনেক ভালোবাসে—তুমিও ওকে যত্ন করে রেখো।' }] });
+    state.activeId = id;
+    save();
+    render();
+    closeDrawer();
+  }
+
+  inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + 'px';
+  });
+  document.getElementById('sendBtn').onclick = () => send();
+  document.getElementById('menuBtn').onclick = () => drawerEl.classList.add('open');
+  function closeDrawer() { drawerEl.classList.remove('open'); }
+  document.getElementById('newBtn').onclick = newChat;
+  document.getElementById('drawerNew').onclick = newChat;
+
+  renderChips();
+  render();
+</script>
 </body>
 </html>
-```
